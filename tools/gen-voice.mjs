@@ -42,8 +42,8 @@ function toSpoken(text) {
   if (VOICE.sweetScript) {
     if (SWEET_MAP[text]) return SWEET_MAP[text];
     let m;
-    if ((m = text.match(/^(\d+)\s*下$/))) return `${m[1]} 下喔`;
-    if ((m = text.match(/^(\d+)\s*秒$/))) return `${m[1]} 秒喔`;
+    if ((m = text.match(/^(\d+)\s*下$/))) return `${m[1]} 下`;
+    if ((m = text.match(/^(\d+)\s*秒$/))) return `${m[1]} 秒`;
     if ((m = text.match(/^每下停\s*(\d+)\s*秒$/))) return `每下停 ${m[1]} 秒`;
   }
   let out = text;
@@ -184,7 +184,7 @@ async function resolveTargetVoice() {
   return { id: VOICE.name, isCustom: false };
 }
 
-async function synthesizeWav(transcript, outWav, targetVoice) {
+async function synthesizeWav(transcript, outWav, targetVoice, styleOverride) {
   for (let attempt = 1; ; attempt++) {
     if (lastCallStart > 0) {
       const wait = MIN_INTERVAL_MS - (Date.now() - lastCallStart);
@@ -193,9 +193,10 @@ async function synthesizeWav(transcript, outWav, targetVoice) {
     const model = models[modelIdx];
     lastCallStart = Date.now();
 
+    const baseStyle = styleOverride || VOICE.style || '';
     const style = targetVoice.isCustom
-      ? VOICE.style
-      : `Natural Taiwanese Mandarin accent, ${VOICE.style || ''}`.trim();
+      ? baseStyle
+      : `Natural Taiwanese Mandarin accent, ${baseStyle}`.trim();
     const part = { text: transcript };
     if (style) part.speechMetadata = { style };
 
@@ -298,8 +299,9 @@ if (missingClips.length > 0) {
           {
             label: '批次產生基礎音訊',
             makeBatches: list => {
-              const shortLines = list.filter(t => toSpoken(t).length <= 25);
-              const longLines = list.filter(t => toSpoken(t).length > 25);
+              const isShort = t => toSpoken(t).length <= 25 && !t.includes('！');
+              const shortLines = list.filter(isShort);
+              const longLines = list.filter(t => !isShort(t));
               return [...balancedChunks(shortLines, 13), ...balancedChunks(longLines, 8)];
             }
           },
@@ -319,8 +321,13 @@ if (missingClips.length > 0) {
         const transcript = batch.length === 1
           ? spokenList[0]
           : spokenList.map(ensureEndPunct).join('\n\n<long pause>\n\n');
-
-        const usedModel = await synthesizeWav(transcript, wavPath, targetVoice);
+        const isShortBatch = batch.every(t => toSpoken(t).length <= 25 && !t.includes('！'));
+        const usedModel = await synthesizeWav(
+          transcript,
+          wavPath,
+          targetVoice,
+          isShortBatch ? VOICE.shortStyle : VOICE.style
+        );
         const spec = batch.map((raw, idx) => ({
           index: idx,
           text: spokenList[idx],

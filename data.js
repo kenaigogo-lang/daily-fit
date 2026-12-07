@@ -99,8 +99,9 @@ const VOICE = {
   designName:'daily-fit-clear-cute-tw-v3',
   designPrompt:'A bright, clear, cute high-pitched young Taiwanese woman in her early twenties with an authentic Taipei Mandarin accent. Her voice is crisp, sweet, and lively with zero breathiness and no whispery quality, speaking at a natural upbeat conversational pace like a cheerful close friend.',
   name:'Leda',
-  style:'Crisp, bright, cute natural voice with zero breathiness, lively friendly chat pace, smooth continuous flow without long pauses',
-  sweetScript:'gf-v3-unified',
+  style:'Natural, relaxed everyday friendly tone, clear voice without breathiness, smooth conversational flow without over-excitement',
+  shortStyle:'Calm, natural, relaxed everyday speaking tone, steady pitch, completely unexcited and matter-of-fact, clear voice without breathiness',
+  sweetScript:'gf-v4-calm-amt',
   rate:'1.0'
 };
 const SIDES = ['左邊','右邊'];

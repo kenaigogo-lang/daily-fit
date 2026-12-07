@@ -334,7 +334,7 @@ svg.trend{width:100%;height:120px;display:block}
 <div class="ov" id="tripov"></div>
 
 <!-- 改了這些檔案就把 ?v= 加一，避免手機用到舊的快取 -->
-<script src="data.js?v=7"></script>
+<script src="data.js?v=8"></script>
 <script src="penang.js?v=3"></script>
 <script src="trip.js?v=4"></script>
 <script>
@@ -813,8 +813,8 @@ const HQ='__hq__';
 let voiceFiles=new Set();
 fetch('audio/manifest.json').then(r=>r.ok?r.json():[]).then(a=>{ voiceFiles=new Set(a); fillVoiceSelect(); }).catch(()=>{});
 const useHQ=()=>(!S.settings.voiceName||S.settings.voiceName===HQ);
-function legacyVoiceFile(text){
-  const s='daily-fit-sweet-tw-gf-v2|Natural conversational pace like chatting with a close friend, bright, sweet and cute tone, clear crisp voice without breathiness, relaxed and genuine|gf-v2|1.0|'+text; let h=0x811c9dc5;
+function legacyVoiceFile(parts){
+  const s='daily-fit-clear-cute-tw-v3|Crisp, bright, cute natural voice with zero breathiness, lively friendly chat pace, smooth continuous flow without long pauses|gf-v3-unified|1.0|'+voiceKey(parts); let h=0x811c9dc5;
   for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,0x01000193)>>>0; }
   return 'audio/'+h.toString(16).padStart(8,'0')+'.mp3';
 }
@@ -838,8 +838,8 @@ function say(parts){
   parts=[].concat(parts).filter(Boolean);
   stopSpeech();
   if(useHQ()){
-    const combo=voiceFile(parts);
-    if(voiceFiles.has(combo)){ audioQueue=[combo]; playNextClip(); return; }
+    const combo=pickVoiceFile(parts);
+    if(combo){ audioQueue=[combo]; playNextClip(); return; }
     if(parts.every(p=>pickVoiceFile(p))){ audioQueue=parts.map(pickVoiceFile); playNextClip(); return; }
   }
   if(!('speechSynthesis' in window)) return;
@@ -862,8 +862,8 @@ function preloadVoice(steps){
   }
   const seen=new Set();
   for(const parts of list){
-    const combo=voiceFile(parts);
-    const fs=voiceFiles.has(combo)?[combo]:parts.map(pickVoiceFile).filter(Boolean);
+    const combo=pickVoiceFile(parts);
+    const fs=combo?[combo]:parts.map(pickVoiceFile).filter(Boolean);
     for(const f of fs) if(!seen.has(f)){ seen.add(f); fetch(f).catch(()=>{}); }
   }
 }
